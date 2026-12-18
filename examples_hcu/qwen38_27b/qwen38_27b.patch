@@ -88,10 +88,10 @@ index 0000000000000000000000000000000000000000..738f8f46447061e0ae7db12a49e044d6
 +]
 diff --git a/src/megatron/bridge/recipes/qwen_vl/bw1101/qwen38_vl.py b/src/megatron/bridge/recipes/qwen_vl/bw1101/qwen38_vl.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..72b0f91c58114d1b5b6a28e9a5fe3a573b8a0921
+index 0000000000000000000000000000000000000000..556d005d7d7b56a6109e9d8219f74ac2804b1f53
 --- /dev/null
 +++ b/src/megatron/bridge/recipes/qwen_vl/bw1101/qwen38_vl.py
-@@ -0,0 +1,140 @@
+@@ -0,0 +1,155 @@
 +# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 +# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
 +# Modified by Hygon Information Technology Co., Ltd., 2026.
@@ -161,16 +161,16 @@ index 0000000000000000000000000000000000000000..72b0f91c58114d1b5b6a28e9a5fe3a57
 +    # =========================== model config ===========================
 +    cfg.model.tensor_model_parallel_size = 4
 +    cfg.model.pipeline_model_parallel_size = 2
-+    cfg.model.recompute_granularity = "full"
-+    cfg.model.recompute_method = "uniform"
-+    cfg.model.recompute_num_layers = 1
-+    cfg.model.recompute_modules = None
++    cfg.model.recompute_granularity = "selective"
++    cfg.model.recompute_method = None
++    cfg.model.recompute_num_layers = None
++    cfg.model.recompute_modules = ["core_attn", "gdn_norm_out", "mlp"]
 +    cfg.model.vision_recompute_granularity = None
 +    # =========================== model config ===========================
 +
 +    # =========================== train config ===========================
 +    cfg.train.micro_batch_size = 1
-+    cfg.train.global_batch_size = 8
++    cfg.train.global_batch_size = 32
 +    # =========================== train config ===========================
 +
 +    # =========================== ddp config ===========================
@@ -199,9 +199,24 @@ index 0000000000000000000000000000000000000000..72b0f91c58114d1b5b6a28e9a5fe3a57
 +    # =========================== logger config ===========================
 +
 +    # =========================== model config ===========================
++    cfg.model.tensor_model_parallel_size = 4
++    cfg.model.pipeline_model_parallel_size = 2
 +    cfg.model.recompute_granularity = None
++    cfg.model.recompute_method = None
++    cfg.model.recompute_num_layers = None
 +    cfg.model.recompute_modules = None
++    cfg.model.vision_recompute_granularity = None
 +    # =========================== model config ===========================
++
++    # =========================== train config ===========================
++    cfg.train.micro_batch_size = 1
++    cfg.train.global_batch_size = 64
++    # =========================== train config ===========================
++
++    # =========================== ddp config ===========================
++    cfg.ddp.average_in_collective = False
++    cfg.ddp.bucket_size = 40000000
++    # =========================== ddp config ===========================
 +
 +    return cfg
 +
@@ -266,10 +281,10 @@ index 0000000000000000000000000000000000000000..188f43917e3898f2992924f098f76781
 +]
 diff --git a/src/megatron/bridge/recipes/qwen_vl/bw1300/qwen38_vl.py b/src/megatron/bridge/recipes/qwen_vl/bw1300/qwen38_vl.py
 new file mode 100644
-index 0000000000000000000000000000000000000000..78aa42f5bfc34713af61022bbebb769b3fd9d2cc
+index 0000000000000000000000000000000000000000..a7cb1787b88e150a955719f338ef6275c6502d57
 --- /dev/null
 +++ b/src/megatron/bridge/recipes/qwen_vl/bw1300/qwen38_vl.py
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,69 @@
 +# Copyright (c) 2026, NVIDIA CORPORATION.  All rights reserved.
 +# Copyright (c) 2026 Hygon Information Technology Co., Ltd.
 +# Modified by Hygon Information Technology Co., Ltd., 2026.
@@ -311,6 +326,10 @@ index 0000000000000000000000000000000000000000..78aa42f5bfc34713af61022bbebb769b
 +def qwen35_vl_27b_sft_16gpu_bw1300_bf16_config() -> ConfigContainer:
 +    """Return the BW1300 recipe for 16-GPU BF16 full fine-tuning."""
 +    cfg = qwen35_vl_27b_sft_16gpu_bw1101_bf16_config()
++    cfg.model.pipeline_model_parallel_size = 4
++    cfg.train.micro_batch_size = 4
++    cfg.train.global_batch_size = 32
++    cfg.ddp.average_in_collective = True
 +
 +    cfg.env_vars = {
 +        **cfg.env_vars,
